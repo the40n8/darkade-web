@@ -22,10 +22,9 @@ export const actions: Actions = {
 
         await db.insert(mods).values({
             name: String(data.get('name')),
-            slug: String(data.get('slug')),
             website: String(data.get('website')),
-            gameId: String(data.get('gameId')),
-            status: String(data.get('status'))
+            gameId: Number(data.get('gameId')),
+            status: String(data.get('status')) as (typeof modStatus.enumValues)[number]
         })
         .then(() => success = true)
 

@@ -1,5 +1,11 @@
+<script lang="ts">
+  import AuthCard from '$lib/components/AuthCard.svelte';
+</script>
+
 <svelte:head>
-    Confirm Account | Darkade
+  <title>Confirm Account | Darkade</title>
 </svelte:head>
 
-<p>We sent you an email to confirm your account. Check your email!</p>
+<AuthCard title="Confirm your account">
+  <p>We sent you an email to confirm your account. Check your email!</p>
+</AuthCard>

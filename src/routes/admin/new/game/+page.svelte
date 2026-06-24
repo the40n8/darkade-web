@@ -12,7 +12,7 @@
 
 <form method="post" action="?/submit">
     <label for="title">Title</label>
-    <input id="Title" name="title">
+    <input id="title" name="title">
 
     <label for="slug">Slug</label>
     <input id="slug" name="slug">

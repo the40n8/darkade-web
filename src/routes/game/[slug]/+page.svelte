@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { PageProps } from "./$types";
+    import RatingMeter from "$lib/components/RatingMeter.svelte";
 
     let { data }: PageProps = $props();
 </script>
@@ -11,20 +12,35 @@
 <h1>{data.game.title}</h1>
 
 {#if data.user?.isAdmin}
-<a href="/admin/manage/game/{data.game.id}">Manage</a>
+<p><a href="/admin/manage/game/{data.game.id}">Manage {data.game.title}</a></p>
 {/if}
+
+<div class="game-meta">
+    <div>
+        <span class="field-label">Accessibility</span>
+        <RatingMeter rating={data.game.accessibilityRating} size="lg" />
+    </div>
+
+    {#if data.platforms.length != 0}
+    <div>
+        <span class="field-label">Available on</span>
+        <ul class="tags">
+            {#each data.platforms as platform}
+            <li class="tag">{platform.name}</li>
+            {/each}
+        </ul>
+    </div>
+    {/if}
+</div>
 
 {#if data.mods.length != 0}
-    With
-    {#each data.mods as mod, i}
-        <a href={mod.website}>{mod.name} ({mod.status})</a> {i < data.mods.length - 1 ? ', ' : ''}
+<h2>Mods</h2>
+<ul>
+    {#each data.mods as mod}
+    <li><a href={mod.website}>{mod.name}</a> ({mod.status})</li>
     {/each}
+</ul>
 {/if}
 
-{#each data.platforms as platform, i}
-{platform.name}{i < data.platforms.length - 1 ? ', ' : ''}
-{/each}
-
-<p>{data.game.accessibilityRating}</p>
-
+<h2>Description</h2>
 <p>{data.game.description}</p>

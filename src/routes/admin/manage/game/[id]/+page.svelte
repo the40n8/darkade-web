@@ -12,7 +12,7 @@
 
 <form method="post" action="?/edit">
     <label for="title">Title</label>
-    <input id="Title" name="title" value={data.game.title}>
+    <input id="title" name="title" value={data.game.title}>
 
     <label for="slug">Slug</label>
     <input id="slug" name="slug" value={data.game.slug}>
@@ -46,7 +46,7 @@
 </form>
 
 <form method="POST" action="?/delete">
-<button type="submit">Delete</button>
+<button type="submit" class="btn-danger">Delete</button>
 </form>
 
 {#if data.mods.length > 0}

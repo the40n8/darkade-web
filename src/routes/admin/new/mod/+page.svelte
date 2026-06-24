@@ -14,9 +14,6 @@
     <label for="name">Name</label>
     <input id="name" name="name">
 
-    <label for="slug">Slug</label>
-    <input id="slug" name="slug">
-
     <label for="website">Website</label>
     <input id="website" name="website">
 

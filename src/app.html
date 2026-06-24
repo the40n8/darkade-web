@@ -4,6 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#13111f" />
+    <script>
+      // Apply saved appearance preferences before first paint (no flash).
+      try {
+        var t = localStorage.getItem('darkade-theme');
+        var s = localStorage.getItem('darkade-text');
+        if (t && t !== 'default') document.documentElement.dataset.theme = t;
+        if (s && s !== 'normal') document.documentElement.dataset.text = s;
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

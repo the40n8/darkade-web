@@ -35,5 +35,5 @@
 </form>
 
 <form method="post" action="?/delete">
-    <button type="submit">Delete</button>
+    <button type="submit" class="btn-danger">Delete</button>
 </form>
