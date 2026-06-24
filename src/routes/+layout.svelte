@@ -36,6 +36,7 @@
             <li><a href="/logout">Log out</a></li>
           {:else}
             <li><a href="/login">Log in</a></li>
+            <li><a href="/register">Register</a></li>
           {/if}
         </ul>
       </nav>
