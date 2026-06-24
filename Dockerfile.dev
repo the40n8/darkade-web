@@ -1,0 +1,16 @@
+# Development image for the SvelteKit app, used by docker-compose.full.yml.
+# The source tree is bind-mounted at runtime, so the image only needs the
+# installed dependencies — code changes hot-reload without a rebuild.
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Install deps in a layer keyed on the manifests so they're cached across
+# source changes (only re-runs when package*.json change).
+COPY package*.json ./
+RUN npm install
+
+EXPOSE 5173
+
+# --host so the dev server is reachable from outside the container.
+CMD ["npm", "run", "dev", "--", "--host"]

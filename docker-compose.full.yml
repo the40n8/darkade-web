@@ -1,0 +1,54 @@
+# Full containerised dev environment: Postgres + the SvelteKit app.
+# For contributors who don't want to install Node — one command runs everything:
+#
+#   docker compose -f docker-compose.full.yml up --build
+#
+# If you have Node, prefer the default docker-compose.yml (Postgres only) plus
+# `npm run dev` — faster hot-reload. Both share the same db_data volume, so your
+# database carries over between the two setups.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: darkade-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-darkade}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-darkade}
+      POSTGRES_DB: ${POSTGRES_DB:-darkade}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-darkade} -d ${POSTGRES_DB:-darkade}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: darkade-app
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '${APP_PORT:-5173}:5173'
+    environment:
+      # The app reaches Postgres by the compose service name, not localhost.
+      DATABASE_URL: postgres://${POSTGRES_USER:-darkade}:${POSTGRES_PASSWORD:-darkade}@db:5432/${POSTGRES_DB:-darkade}
+      ORIGIN: http://localhost:${APP_PORT:-5173}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-only-insecure-change-me}
+      EMAILS_TO_CONSOLE: 'true'
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      FEEDBACK_DISCORD_WEBHOOK_URL: ${FEEDBACK_DISCORD_WEBHOOK_URL:-}
+    volumes:
+      # Bind-mount the source for hot-reload; keep the container's node_modules.
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  db_data:
