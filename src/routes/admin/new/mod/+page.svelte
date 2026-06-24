@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { PageProps } from "./$types";
+    import { modStatusInfo } from "$lib/mod-status";
 
     let { data }: PageProps = $props();
 </script>
@@ -34,7 +35,7 @@
         {#each data.statuses as status}
         <label>
             <input type="radio" name="status" value={status}>
-            {status}
+            {modStatusInfo(status).label}
         </label>
         {/each}
     </fieldset>

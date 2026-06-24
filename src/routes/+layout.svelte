@@ -33,7 +33,7 @@
         <ul>
           <li><a href="/">Games</a></li>
           {#if data.user}
-            <li><a href="/test/auth">{data.user.name}</a></li>
+            <li><a href="/logout">Log out</a></li>
           {:else}
             <li><a href="/login">Log in</a></li>
           {/if}

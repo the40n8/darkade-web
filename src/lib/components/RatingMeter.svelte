@@ -1,18 +1,15 @@
 <script lang="ts">
-  import { ratingInfo } from '$lib/accessibility-rating';
+  import { ratingInfo, RATING_LEVELS } from '$lib/accessibility-rating';
 
   // The signature element of the site: the accessibility rating drawn as an
   // arcade signal meter. The bars are purely decorative (aria-hidden) — the
   // visible text label carries the real meaning, so it reads correctly with a
   // screen reader AND is legible for low-vision users. Never rely on the bars
   // (i.e. colour/shape) alone.
-  let {
-    rating,
-    size = 'sm'
-  }: { rating: string; size?: 'sm' | 'lg' } = $props();
+  let { rating, size = 'sm' }: { rating: string; size?: 'sm' | 'lg' } = $props();
 
   const info = $derived(ratingInfo(rating));
-  const bars = [1, 2, 3, 4, 5];
+  const bars = Array.from({ length: RATING_LEVELS }, (_, i) => i + 1);
 </script>
 
 <span class="meter meter--{size}" data-level={info.level}>
@@ -46,18 +43,12 @@
     border-radius: 1px;
   }
   .meter__bar:nth-child(1) {
-    height: 45%;
+    height: 55%;
   }
   .meter__bar:nth-child(2) {
-    height: 58%;
+    height: 78%;
   }
   .meter__bar:nth-child(3) {
-    height: 71%;
-  }
-  .meter__bar:nth-child(4) {
-    height: 85%;
-  }
-  .meter__bar:nth-child(5) {
     height: 100%;
   }
 

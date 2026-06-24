@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { PageProps } from "./$types";
     import RatingMeter from "$lib/components/RatingMeter.svelte";
+    import { modStatusInfo } from "$lib/mod-status";
 
     let { data }: PageProps = $props();
 </script>
@@ -37,7 +38,7 @@
 <h2>Mods</h2>
 <ul>
     {#each data.mods as mod}
-    <li><a href={mod.website}>{mod.name}</a> ({mod.status})</li>
+    <li><a href={mod.website}>{mod.name}</a> — {modStatusInfo(mod.status).label}</li>
     {/each}
 </ul>
 {/if}

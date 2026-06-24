@@ -1,20 +1,20 @@
 // The accessibility rating is the single most important piece of information on
-// the site, so it gets one shared definition: a human label, a short ordinal
-// level (how many signal bars light up, 0–5) and a one-line meaning. Keep this
-// in sync with the `accessibility_rating` enum in db/schema.ts.
+// the site, so it gets one shared definition: a human label, an ordinal level
+// (how many signal bars light up) and a one-line meaning. Keep this in sync with
+// the `accessibility_rating` enum in db/schema.ts.
+//
+// Scale (per the rating redesign): the vague "playable" tier was dropped and
+// "work in progress" moved to mods, leaving three clear game ratings.
 
-export type AccessibilityRating =
-  | 'fully_accessible'
-  | 'mostly_accessible'
-  | 'playable'
-  | 'partially_accessible'
-  | 'work_in_progress'
-  | 'unknown';
+export type AccessibilityRating = 'fully_accessible' | 'mostly_accessible' | 'partially_accessible';
+
+/** Number of signal bars in the meter (the top rating lights them all). */
+export const RATING_LEVELS = 3;
 
 type RatingInfo = {
-  /** Human label, e.g. for screen readers and visible text. */
+  /** Human label, for screen readers and visible text. */
   label: string;
-  /** How many of the 5 signal bars are lit. `unknown` lights none. */
+  /** How many of the bars are lit (1–RATING_LEVELS). */
   level: number;
   /** One-line plain-language meaning. */
   meaning: string;
@@ -23,46 +23,28 @@ type RatingInfo = {
 export const RATINGS: Record<AccessibilityRating, RatingInfo> = {
   fully_accessible: {
     label: 'Fully accessible',
-    level: 5,
+    level: 3,
     meaning: 'Playable start to finish with a screen reader, no sighted help.'
   },
   mostly_accessible: {
     label: 'Mostly accessible',
-    level: 4,
+    level: 2,
     meaning: 'Playable with a screen reader; a few rough edges.'
-  },
-  playable: {
-    label: 'Playable',
-    level: 3,
-    meaning: 'You can play it, but expect some workarounds.'
   },
   partially_accessible: {
     label: 'Partially accessible',
-    level: 2,
-    meaning: 'Some parts work, others need sighted help.'
-  },
-  work_in_progress: {
-    label: 'Work in progress',
     level: 1,
-    meaning: 'Accessibility is being worked on but not there yet.'
-  },
-  unknown: {
-    label: 'Accessibility unknown',
-    level: 0,
-    meaning: "We haven't rated this one yet."
+    meaning: 'Some parts work, others need sighted help.'
   }
 };
 
 export function ratingInfo(rating: string): RatingInfo {
-  return RATINGS[rating as AccessibilityRating] ?? RATINGS.unknown;
+  return RATINGS[rating as AccessibilityRating] ?? RATINGS.partially_accessible;
 }
 
-/** Best-to-worst order, useful for legends and filters. */
+/** Best-to-worst order, for legends and filters. */
 export const RATING_ORDER: AccessibilityRating[] = [
   'fully_accessible',
   'mostly_accessible',
-  'playable',
-  'partially_accessible',
-  'work_in_progress',
-  'unknown'
+  'partially_accessible'
 ];

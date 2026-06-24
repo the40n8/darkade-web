@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { PageProps } from "./$types";
+    import { ratingInfo } from "$lib/accessibility-rating";
 
     let { data }: PageProps = $props();
 </script>
@@ -37,7 +38,7 @@
         {#each data.accessibilityRatings as accessibilityRating}
         <label>
             <input type="radio" name="accessibilityRating" value={accessibilityRating} checked={data.game.accessibilityRating == accessibilityRating}>
-            {accessibilityRating}
+            {ratingInfo(accessibilityRating).label}
         </label>
         {/each}
     </fieldset>

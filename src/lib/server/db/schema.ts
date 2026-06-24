@@ -12,10 +12,7 @@ import {
 export const accessibilityRating = pgEnum('accessibility_rating', [
   'fully_accessible',
   'mostly_accessible',
-  'playable',
-  'partially_accessible',
-  'work_in_progress',
-  'unknown'
+  'partially_accessible'
 ]);
 
 export const games = pgTable('games', {
@@ -60,7 +57,12 @@ export const gamesToPlatforms = pgTable(
   ]
 );
 
-export const modStatus = pgEnum('mod_status', ['required', 'recommended']);
+export const modStatus = pgEnum('mod_status', [
+  'finished',
+  'work_in_progress',
+  'abandoned',
+  'unknown'
+]);
 
 export const mods = pgTable(
   'mods',
