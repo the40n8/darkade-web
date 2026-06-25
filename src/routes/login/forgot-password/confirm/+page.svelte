@@ -27,11 +27,15 @@
       token
     });
 
-    goto('/login');
-
+    // Only leave on success. Navigating unconditionally swallowed reset failures
+    // (expired token, rejected password): the FormError unmounted before a screen
+    // reader could announce it.
     if (result.error) {
       error = result.error.message ?? 'An error has occured';
+      return;
     }
+
+    goto('/login');
   }
 </script>
 

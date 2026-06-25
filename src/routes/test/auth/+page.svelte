@@ -1,25 +1,27 @@
 <script lang="ts">
-    import { goto } from "$app/navigation";
-    import { authClient } from "$lib/auth-client";
-    import type { PageProps } from "./$types";
+  import { goto } from '$app/navigation';
+  import { authClient } from '$lib/auth-client';
+  import type { PageProps } from './$types';
 
-    let { data }: PageProps = $props();
+  let { data }: PageProps = $props();
 
-    async function logout() {
-        await authClient.signOut();
+  async function logout() {
+    await authClient.signOut();
 
-        goto("/")
-    }
+    goto('/');
+  }
 </script>
 
 <svelte:head>
-    <title>Auth Test | Darkade</title>
+  <title>Auth Test | Darkade</title>
 </svelte:head>
 
-{#if data.user}
-Currently logged in as: {data.user?.name}
+<h1>Auth Test</h1>
 
-<button onclick={logout}>Log out</button>
+{#if data.user}
+  <p>Currently logged in as: {data.user?.name}</p>
+
+  <button onclick={logout}>Log out</button>
 {:else}
-You're not logged in
+  <p>You're not logged in</p>
 {/if}

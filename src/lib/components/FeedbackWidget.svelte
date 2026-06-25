@@ -17,15 +17,34 @@
 
   let dialog: HTMLDialogElement;
   let textarea: HTMLTextAreaElement;
+  let trigger: HTMLButtonElement;
 
   let message = $state('');
-  let status = $state<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  let status = $state<'idle' | 'sending' | 'error'>('idle');
+  // In-dialog outcome (sending / error) — the user stays in the dialog for these.
   let announcement = $state('');
+  // Page-level confirmation, announced after the dialog closes on success. It
+  // lives outside the dialog so the live region still works once the dialog is
+  // hidden, and it drives a visible toast for sighted users.
+  let confirmation = $state('');
+  let confirmTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function showConfirmation() {
+    confirmation = 'Thank you. Your report was sent.';
+    clearTimeout(confirmTimer);
+    confirmTimer = setTimeout(() => (confirmation = ''), 6000);
+  }
+
+  function clearConfirmation() {
+    clearTimeout(confirmTimer);
+    confirmation = '';
+  }
 
   async function open() {
     // Keep any existing draft; only the post-send confirmation is reset.
     status = 'idle';
     announcement = '';
+    clearConfirmation();
     dialog.showModal();
     await tick();
     textarea.focus();
@@ -45,6 +64,7 @@
       status = 'idle';
       announcement = '';
     }
+    clearConfirmation();
   });
 
   async function submit(event: SubmitEvent) {
@@ -61,9 +81,15 @@
         body: JSON.stringify({ message, url: page.url.href })
       });
       if (!res.ok) throw new Error(String(res.status));
-      status = 'sent';
-      message = ''; // clear the draft now that it's safely delivered
-      announcement = 'Thank you. Your report was sent.';
+
+      // Success: clear the draft, close the dialog, and confirm on the page so a
+      // screen reader hears it once focus returns to the trigger.
+      message = '';
+      status = 'idle';
+      announcement = '';
+      dialog.close();
+      trigger?.focus();
+      showConfirmation();
     } catch {
       status = 'error';
       announcement = 'Sorry, the report could not be sent. Please try again.';
@@ -71,9 +97,21 @@
   }
 </script>
 
-<button type="button" class="feedback-trigger" onclick={open}>
+<button type="button" class="feedback-trigger" onclick={open} bind:this={trigger}>
   Report an accessibility problem
 </button>
+
+<!-- Screen-reader announcement after the dialog closes on a successful send.
+     Always rendered (text toggles) so the polite live region is present to be
+     watched before the text arrives. -->
+<p class="visually-hidden" role="status">{confirmation}</p>
+
+<!-- Visible confirmation toast for sighted users — the dialog closing alone
+     gives them no feedback. aria-hidden so it isn't announced twice (the live
+     region above already handles screen readers). Auto-dismisses after 6s. -->
+{#if confirmation}
+  <p class="feedback-confirm" aria-hidden="true">{confirmation}</p>
+{/if}
 
 <dialog bind:this={dialog} aria-labelledby="feedback-title">
   <form method="dialog" onsubmit={submit}>
@@ -115,6 +153,33 @@
     z-index: 900;
   }
 
+  /* Sits just above the trigger button, where focus returns after the dialog closes. */
+  .feedback-confirm {
+    position: fixed;
+    right: 1rem;
+    bottom: 4rem;
+    z-index: 900;
+    margin: 0;
+    max-width: 18rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--success);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    color: var(--success);
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .feedback-confirm {
+      animation: feedback-confirm-in 150ms ease-out;
+    }
+  }
+  @keyframes feedback-confirm-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
+  }
+
   dialog {
     max-width: 32rem;
     width: calc(100% - 2rem);
@@ -123,6 +188,12 @@
 
   form {
     position: relative;
+  }
+
+  /* Reserve room for the absolutely-positioned close button so the heading
+     text wraps before it instead of running underneath the ✕. */
+  h2 {
+    padding-right: 2.5rem;
   }
 
   .dialog-close {

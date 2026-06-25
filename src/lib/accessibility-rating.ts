@@ -38,8 +38,17 @@ export const RATINGS: Record<AccessibilityRating, RatingInfo> = {
   }
 };
 
+/** Shown for a missing or unrecognised value. We don't fall back to a real tier:
+ *  labelling an unrated game "Partially accessible" would be misleading. level 0
+ *  lights no bars. */
+const UNKNOWN_RATING: RatingInfo = {
+  label: 'Rating unknown',
+  level: 0,
+  meaning: 'This game has not been rated for accessibility yet.'
+};
+
 export function ratingInfo(rating: string): RatingInfo {
-  return RATINGS[rating as AccessibilityRating] ?? RATINGS.partially_accessible;
+  return RATINGS[rating as AccessibilityRating] ?? UNKNOWN_RATING;
 }
 
 /** Best-to-worst order, for legends and filters. */

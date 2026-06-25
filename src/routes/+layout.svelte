@@ -45,14 +45,14 @@
   </div>
 </header>
 
-<main id="main" class="container">
+<!-- tabindex=-1 so the skip link actually moves AT/keyboard focus here, not just
+     scroll position (Chromium won't focus a non-focusable in-page anchor target). -->
+<main id="main" tabindex="-1" class="container">
   {@render children()}
 </main>
 
 <footer class="site-footer">
-  <div class="site-footer__inner">
-    Darkade — your resource for blind-accessible videogames.
-  </div>
+  <div class="site-footer__inner">Darkade — your resource for blind-accessible videogames.</div>
 </footer>
 
 <!-- SvelteKit ships a built-in live-region announcer that reads the page title
