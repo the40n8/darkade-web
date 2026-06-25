@@ -1,47 +1,53 @@
 <script lang="ts">
-    import type { PageProps } from "./$types";
-    import { ratingInfo } from "$lib/accessibility-rating";
+  import { enhance } from '$app/forms';
+  import FormError from '$lib/components/FormError.svelte';
+  import FormStatus from '$lib/components/FormStatus.svelte';
+  import type { PageProps } from './$types';
+  import { ratingInfo } from '$lib/accessibility-rating';
 
-    let { data }: PageProps = $props();
+  let { data, form }: PageProps = $props();
 </script>
 
 <svelte:head>
-    <title>Add New Game | Darkade</title>
+  <title>Add New Game | Darkade</title>
 </svelte:head>
 
 <h1>Add new game</h1>
 
-<form method="post" action="?/submit">
-    <label for="title">Title</label>
-    <input id="title" name="title">
+<FormError message={form?.error ?? ''} />
+<FormStatus message={form?.success ?? ''} />
 
-    <label for="slug">Slug</label>
-    <input id="slug" name="slug">
+<form method="post" action="?/submit" use:enhance>
+  <label for="title">Title</label>
+  <input id="title" name="title" required />
 
-    <label for="description">Description</label>
-    <textarea id="description" name="description"></textarea>
+  <label for="slug">Slug</label>
+  <input id="slug" name="slug" required />
 
-            <fieldset>
-        <legend>Platforms</legend>
+  <label for="description">Description</label>
+  <textarea id="description" name="description"></textarea>
 
-        {#each data.platforms as platform}
-        <label>
-            <input type="checkbox" name="platform" value={platform.id}>
-            {platform.name}
-        </label>
-        {/each}
-    </fieldset>
+  <fieldset>
+    <legend>Platforms</legend>
 
-    <fieldset>
-        <legend>Accessibility Rating</legend>
+    {#each data.platforms as platform}
+      <label>
+        <input type="checkbox" name="platform" value={platform.id} />
+        {platform.name}
+      </label>
+    {/each}
+  </fieldset>
 
-        {#each data.accessibilityRatings as accessibilityRating}
-        <label>
-            <input type="radio" name="accessibilityRating" value={accessibilityRating}>
-            {ratingInfo(accessibilityRating).label}
-        </label>
-        {/each}
-    </fieldset>
+  <fieldset>
+    <legend>Accessibility Rating</legend>
 
-    <button type="submit">Create</button>
+    {#each data.accessibilityRatings as accessibilityRating}
+      <label>
+        <input type="radio" name="accessibilityRating" value={accessibilityRating} />
+        {ratingInfo(accessibilityRating).label}
+      </label>
+    {/each}
+  </fieldset>
+
+  <button type="submit">Create</button>
 </form>

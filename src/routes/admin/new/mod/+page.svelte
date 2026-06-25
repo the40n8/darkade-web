@@ -1,44 +1,50 @@
 <script lang="ts">
-    import type { PageProps } from "./$types";
-    import { modStatusInfo } from "$lib/mod-status";
+  import { enhance } from '$app/forms';
+  import FormError from '$lib/components/FormError.svelte';
+  import FormStatus from '$lib/components/FormStatus.svelte';
+  import type { PageProps } from './$types';
+  import { modStatusInfo } from '$lib/mod-status';
 
-    let { data }: PageProps = $props();
+  let { data, form }: PageProps = $props();
 </script>
 
 <svelte:head>
-    <title>Add New Mod | Darkade</title>
+  <title>Add New Mod | Darkade</title>
 </svelte:head>
 
 <h1>Add new mod</h1>
 
-<form method="post" action="?/submit">
-    <label for="name">Name</label>
-    <input id="name" name="name">
+<FormError message={form?.error ?? ''} />
+<FormStatus message={form?.success ?? ''} />
 
-    <label for="website">Website</label>
-    <input id="website" name="website">
+<form method="post" action="?/submit" use:enhance>
+  <label for="name">Name</label>
+  <input id="name" name="name" required />
 
-    <fieldset>
-        <legend>Game</legend>
+  <label for="website">Website</label>
+  <input id="website" name="website" />
 
-        {#each data.games as game}
-        <label>
-            <input type="radio" name="gameId" value={game.id}>
-            {game.title}
-        </label>
-        {/each}
-    </fieldset>
+  <fieldset>
+    <legend>Game</legend>
 
-    <fieldset>
-        <legend>Status</legend>
+    {#each data.games as game}
+      <label>
+        <input type="radio" name="gameId" value={game.id} />
+        {game.title}
+      </label>
+    {/each}
+  </fieldset>
 
-        {#each data.statuses as status}
-        <label>
-            <input type="radio" name="status" value={status}>
-            {modStatusInfo(status).label}
-        </label>
-        {/each}
-    </fieldset>
+  <fieldset>
+    <legend>Status</legend>
 
-    <button type="submit">Create</button>
+    {#each data.statuses as status}
+      <label>
+        <input type="radio" name="status" value={status} />
+        {modStatusInfo(status).label}
+      </label>
+    {/each}
+  </fieldset>
+
+  <button type="submit">Create</button>
 </form>

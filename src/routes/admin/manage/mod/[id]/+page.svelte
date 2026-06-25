@@ -1,40 +1,46 @@
 <script lang="ts">
-    import type { PageProps } from "./$types";
-    import { modStatusInfo } from "$lib/mod-status";
+  import { enhance } from '$app/forms';
+  import FormError from '$lib/components/FormError.svelte';
+  import FormStatus from '$lib/components/FormStatus.svelte';
+  import type { PageProps } from './$types';
+  import { modStatusInfo } from '$lib/mod-status';
 
-    let { data }: PageProps = $props();
+  let { data, form }: PageProps = $props();
 </script>
 
 <svelte:head>
-    <title>Manage {data.mod.name} | Darkade</title>
+  <title>Manage {data.mod.name} | Darkade</title>
 </svelte:head>
 
 <h1>Manage {data.mod.name}</h1>
 
-<form method="post" action="?/edit">
-    <label for="name">Name</label>
-    <input id="name" name="name" value={data.mod.name}>
+<FormError message={form?.error ?? ''} />
+<FormStatus message={form?.success ?? ''} />
 
-    <label for="slug">Slug</label>
-    <input id="slug" name="slug">
+<form method="post" action="?/edit" use:enhance>
+  <label for="name">Name</label>
+  <input id="name" name="name" value={data.mod.name} required />
 
-    <label for="website">Website</label>
-    <input id="website" name="website" value={data.mod.website}>
+  <label for="slug">Slug</label>
+  <input id="slug" name="slug" />
 
-    <fieldset>
-        <legend>Status</legend>
+  <label for="website">Website</label>
+  <input id="website" name="website" value={data.mod.website} />
 
-        {#each data.statuses as status}
-        <label>
-            <input type="radio" name="status" value={status} checked={data.mod.status == status}>
-            {modStatusInfo(status).label}
-        </label>
-        {/each}
-    </fieldset>
+  <fieldset>
+    <legend>Status</legend>
 
-    <button type="submit">Update</button>
+    {#each data.statuses as status}
+      <label>
+        <input type="radio" name="status" value={status} checked={data.mod.status == status} />
+        {modStatusInfo(status).label}
+      </label>
+    {/each}
+  </fieldset>
+
+  <button type="submit">Update</button>
 </form>
 
 <form method="post" action="?/delete">
-    <button type="submit" class="btn-danger">Delete</button>
+  <button type="submit" class="btn-danger">Delete</button>
 </form>
